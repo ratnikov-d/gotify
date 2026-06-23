@@ -1,0 +1,50 @@
+services:
+  gotify:
+    container_name: gotify
+    image: gotify/server
+    restart: always
+
+    environment:
+      - TZ=Europe/Moscow
+
+    volumes:
+      - gotify:/app/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:80/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=shared-net"
+
+      # HTTP -> HTTPS redirect
+      - "traefik.http.routers.gotify-http.rule=Host(`${GOTIFY_DOMAIN:-disabled.invalid}`)"
+      - "traefik.http.routers.gotify-http.entrypoints=web"
+      - "traefik.http.routers.gotify-http.middlewares=redirect-https@docker"
+
+      # HTTPS
+      - "traefik.http.routers.gotify.rule=Host(`${GOTIFY_DOMAIN:-disabled.invalid}`)"
+      - "traefik.http.routers.gotify.entrypoints=websecure"
+      - "traefik.http.routers.gotify.tls=true"
+      - "traefik.http.routers.gotify.tls.certresolver=letsencrypt"
+
+      # Service
+      - "traefik.http.services.gotify.loadbalancer.server.port=80"
+
+networks:
+  default:
+    external: true
+    name: shared-net
+
+volumes:
+  gotify:
+    name: gotify
