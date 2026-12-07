@@ -26,11 +26,6 @@ services:
       - "traefik.enable=true"
       - "traefik.docker.network=shared-net"
 
-      # HTTP -> HTTPS redirect
-      - "traefik.http.routers.gotify-http.rule=Host(`${GOTIFY_DOMAIN:-disabled.invalid}`)"
-      - "traefik.http.routers.gotify-http.entrypoints=web"
-      - "traefik.http.routers.gotify-http.middlewares=redirect-https@docker"
-
       # HTTPS
       - "traefik.http.routers.gotify.rule=Host(`${GOTIFY_DOMAIN:-disabled.invalid}`)"
       - "traefik.http.routers.gotify.entrypoints=websecure"
